@@ -1,0 +1,511 @@
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  font-family: Segoe UI, Arial, sans-serif;
+  user-select: none;
+}
+
+/* Force the `hidden` HTML attribute to actually hide elements,
+   even when CSS sets display: flex/grid/etc. */
+[hidden] { display: none !important; }
+
+body[data-boot-error]::before {
+  content: attr(data-boot-error);
+  position: fixed;
+  left: 8px;
+  top: 8px;
+  right: 8px;
+  padding: 6px 8px;
+  font-size: 11px;
+  color: #fff;
+  background: rgba(180, 30, 30, 0.92);
+  border-radius: 6px;
+  z-index: 100;
+}
+
+#pet-shell {
+  position: relative;
+  width: 460px;
+  height: 400px;
+  transform-origin: 70px 290px;
+  /* Most of the shell is transparent — pointer events only on Clawd, dot, and panels. */
+  pointer-events: none;
+}
+#pet-shell #clawd,
+#pet-shell #notif,
+#pet-shell #context-menu,
+#pet-shell #settings-panel {
+  pointer-events: auto;
+}
+
+/* ============ CLAW'D SVG ============ */
+
+.clawd {
+  position: absolute;
+  left: 25px;
+  top: 220px;
+  width: 90px;
+  height: 70px;
+  transform-origin: center bottom;
+  animation: idle-bob 1.8s ease-in-out infinite;
+}
+
+.clawd .x-eyes,
+.clawd .zzz-svg,
+.clawd .legs-side,
+.clawd .eye-side {
+  display: none;
+}
+
+/* === STATES === */
+
+.clawd.idle { animation: idle-bob 1.8s ease-in-out infinite; }
+.clawd.thinking { animation: thinking-tilt 1.4s ease-in-out infinite; }
+
+.clawd.working { animation: working-shake 0.22s linear infinite; }
+.clawd.working .arm-left { animation: arm-flap-left 0.35s linear infinite; transform-origin: 3px 5px; }
+.clawd.working .arm-right { animation: arm-flap-right 0.35s linear infinite; transform-origin: 13px 5px; }
+
+.clawd.waiting { animation: waiting-wave 1.1s ease-in-out infinite; }
+.clawd.waiting .arm-right { animation: wave-arm 1.1s ease-in-out infinite; transform-origin: 13px 5px; }
+
+.clawd.done { animation: done-jump 0.85s ease-out 1 forwards; }
+.clawd.done .arm-left { animation: arm-cheer-left 0.85s ease-out 1; transform-origin: 3px 7px; }
+.clawd.done .arm-right { animation: arm-cheer-right 0.85s ease-out 1; transform-origin: 13px 7px; }
+
+.clawd.error { animation: error-wobble 0.7s ease-in-out 1; }
+.clawd.error .eyes { display: none; }
+.clawd.error .x-eyes { display: block; }
+
+.clawd.sleeping { animation: sleeping-squash 2.6s ease-in-out infinite; }
+.clawd.sleeping .eyes { display: none; }
+.clawd.sleeping .zzz-svg { display: inline; animation: zzz-float 2.6s ease-in-out infinite; }
+
+/* WALKING — use side-profile look. Hide front-facing legs + both eyes,
+   show side legs + single side eye. Two legs alternate step. */
+.clawd.walking .legs-front { display: none; }
+.clawd.walking .eyes { display: none; }
+.clawd.walking .legs-side { display: block; }
+.clawd.walking .eye-side { display: block; }
+.clawd.walking .leg-side-a { animation: leg-side-step-a 0.45s ease-in-out infinite; transform-origin: 5.75px 9px; }
+.clawd.walking .leg-side-b { animation: leg-side-step-b 0.45s ease-in-out infinite; transform-origin: 10.75px 9px; }
+.clawd.walking { animation: walk-sway 0.45s ease-in-out infinite; }
+
+.clawd.pet-reaction { animation: pet-wiggle 0.6s ease-in-out 1; }
+.clawd.pet-reaction .eyes { animation: eye-squint 0.6s ease-in-out 1; transform-origin: center; }
+
+.clawd.facing-left { transform: scaleX(-1); }
+
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95%, 98% { transform: scaleY(0.1); }
+}
+.clawd.idle .eyes { animation: blink 4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+
+/* === KEYFRAMES === */
+
+@keyframes idle-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+@keyframes thinking-tilt {
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(6deg); }
+}
+@keyframes working-shake {
+  0%, 100% { transform: translate(0, 0); }
+  25%      { transform: translate(2px, -1px); }
+  75%      { transform: translate(-2px, 1px); }
+}
+@keyframes arm-flap-left  { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-25deg); } }
+@keyframes arm-flap-right { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(25deg); } }
+@keyframes waiting-wave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes wave-arm {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-60deg); }
+  75% { transform: rotate(-30deg); }
+}
+@keyframes done-jump {
+  0%   { transform: translateY(0) scale(1); }
+  35%  { transform: translateY(-32px) scale(1.06, 0.95); }
+  60%  { transform: translateY(-32px) scale(1.06, 0.95); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes arm-cheer-left  { 0%, 100% { transform: rotate(0); } 35%, 60% { transform: rotate(-130deg); } }
+@keyframes arm-cheer-right { 0%, 100% { transform: rotate(0); } 35%, 60% { transform: rotate(130deg); } }
+@keyframes error-wobble {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px) rotate(-4deg); }
+  40% { transform: translateX(6px) rotate(4deg); }
+  60% { transform: translateX(-5px) rotate(-3deg); }
+  80% { transform: translateX(4px) rotate(2deg); }
+}
+@keyframes sleeping-squash {
+  0%, 100% { transform: scale(1, 0.92) translateY(6px); }
+  50%      { transform: scale(1.05, 0.85) translateY(10px); }
+}
+@keyframes zzz-float {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  50%      { opacity: 1; transform: translateY(-1.5px); }
+}
+@keyframes leg-step-a { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-10deg); } }
+@keyframes leg-step-b { 0%, 100% { transform: translateY(-2px) rotate(10deg); } 50% { transform: translateY(0) rotate(0); } }
+/* Side-profile leg steps — clearly alternating up/down, visible as walking motion. */
+@keyframes leg-side-step-a {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50%      { transform: translateY(-1.5px) rotate(-15deg); }
+}
+@keyframes leg-side-step-b {
+  0%, 100% { transform: translateY(-1.5px) rotate(15deg); }
+  50%      { transform: translateY(0) rotate(0); }
+}
+@keyframes walk-sway { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-1px) rotate(1deg); } }
+@keyframes pet-wiggle {
+  0%, 100% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(-8deg) scale(1.05); }
+  50% { transform: rotate(8deg) scale(1.07); }
+  75% { transform: rotate(-5deg) scale(1.04); }
+}
+@keyframes eye-squint { 0%, 100% { transform: scaleY(1); } 40%, 60% { transform: scaleY(0.15); } }
+
+/* ============ NOTIFICATION (square ↔ pill) ============ */
+
+.notif {
+  position: absolute;
+  /* Above Clawd's head, slightly right of center */
+  left: 84px;
+  top: 196px;
+  border: 2px solid rgba(26, 26, 26, 0.3);
+  background: rgba(220, 220, 220, 0.95);
+  color: #1a1a1a;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+  font-weight: 800;
+  font-size: 11px;
+  line-height: 1;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: width 220ms ease, height 220ms ease, border-radius 220ms ease,
+              left 220ms ease, top 220ms ease, background-color 220ms ease,
+              border-color 220ms ease, padding 220ms ease;
+}
+
+/* Collapsed: square dot, no count. Sharp corners (square, not rounded). */
+.notif.collapsed {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  padding: 0;
+}
+
+/* Collapsed with count: slightly bigger square, sized for 1-2 digits */
+.notif.collapsed.has-count {
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+}
+.notif.collapsed.has-count.two-digit {
+  width: 28px;
+  font-size: 11px;
+}
+
+/* Color tiers (only apply when there's a count) */
+.notif.has-count.color-red    { background: #d93b3b; color: #fff; border-color: rgba(110, 20, 20, 0.5); }
+.notif.has-count.color-green  { background: #2eaa57; color: #fff; border-color: rgba(20, 80, 35, 0.5); }
+.notif.has-count.color-gray   { background: rgba(80, 80, 80, 0.92); color: #fff; }
+
+.notif-pulse { animation: notif-pulse 600ms ease-out 1; }
+@keyframes notif-pulse {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.45); }
+  100% { transform: scale(1); }
+}
+
+/* Expanded: pill capsule with text. Sits just above Clawd's head. */
+.notif.expanded {
+  left: 10px;
+  top: 184px;
+  width: 140px;
+  min-height: 30px;
+  height: auto;
+  border-radius: 16px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.97);
+  color: #1a1a1a;
+  border-color: rgba(229, 112, 74, 0.6);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: normal;
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* Rich content variant: compact pill anchored just above Clawd, left-aligned. */
+.notif.expanded.rich {
+  left: 10px;
+  top: 130px;
+  width: max-content;
+  max-width: 240px;
+  max-height: 160px;
+  overflow-y: auto;
+  border-radius: 12px;
+  padding: 8px 10px;
+  text-align: left;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.98);
+}
+.notif.expanded.rich .ev-featured { display: flex; flex-direction: column; gap: 4px; }
+.notif.expanded.rich .ev-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.notif.expanded.rich .ev-title { font-weight: 700; font-size: 13px; line-height: 1.2; flex: 1; }
+.notif.expanded.rich .ev-status {
+  width: 18px; height: 18px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; color: #fff; flex-shrink: 0;
+}
+.notif.expanded.rich .ev-featured.ev-done .ev-status,
+.notif.expanded.rich .ev-row.ev-done .ev-status-mini { background: #2eaa57; color: #fff; }
+.notif.expanded.rich .ev-featured.ev-error .ev-status,
+.notif.expanded.rich .ev-row.ev-error .ev-status-mini { background: #d93b3b; color: #fff; }
+.notif.expanded.rich .ev-featured.ev-waiting .ev-status,
+.notif.expanded.rich .ev-row.ev-waiting .ev-status-mini { background: rgba(80, 80, 80, 0.9); color: #fff; }
+.notif.expanded.rich .ev-summary { font-size: 12px; font-weight: 400; color: #444; line-height: 1.3; }
+.notif.expanded.rich .ev-time { font-size: 10px; color: #888; font-weight: 400; }
+.notif.expanded.rich .ev-divider { height: 1px; background: rgba(0, 0, 0, 0.1); margin: 8px 0; }
+.notif.expanded.rich .ev-list { display: flex; flex-direction: column; gap: 4px; }
+.notif.expanded.rich .ev-list .ev-row {
+  align-items: center; font-size: 11px; font-weight: 400; color: #555;
+}
+.notif.expanded.rich .ev-status-mini {
+  width: 14px; height: 14px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 800; flex-shrink: 0;
+}
+.notif.expanded.rich .ev-line { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notif.expanded.rich .ev-time-mini { font-size: 10px; color: #999; }
+.notif.expanded.rich .ev-more {
+  font-size: 10px; color: #888; font-style: italic;
+  margin-top: 4px; text-align: center;
+}
+
+.notif:hover {
+  filter: brightness(1.05);
+}
+
+/* ============ CONTEXT MENU ============ */
+
+/* Floating menu window (separate Tauri window) */
+.menu-body {
+  margin: 0;
+  background: transparent;
+  font-family: Segoe UI, Arial, sans-serif;
+  user-select: none;
+}
+.menu-window {
+  padding: 6px;
+  border: 1px solid rgba(26, 26, 26, 0.22);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.99);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.menu-window button {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #1a1a1a;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.menu-window button:hover { background: #fbe7df; }
+
+.context-menu {
+  position: absolute;
+  z-index: 200;
+  /* Beside Clawd. Window is 460 wide, Clawd ends ~115. Menu sits to the right. */
+  left: 130px;
+  top: 200px;
+  width: 180px;
+  padding: 6px;
+  border: 1px solid rgba(26, 26, 26, 0.22);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.context-menu button {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #1a1a1a;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.context-menu button:hover { background: #fbe7df; }
+.context-menu .menu-sep {
+  height: 1px;
+  background: rgba(26, 26, 26, 0.12);
+  margin: 6px 4px;
+}
+
+/* Inline settings panel — appears beside Clawd. Window is always big enough. */
+.settings-inline {
+  position: absolute;
+  z-index: 210;
+  left: 130px;
+  top: 30px;
+  width: 310px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border: 1px solid rgba(26, 26, 26, 0.22);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  font-size: 12px;
+  color: #1a1a1a;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+.settings-inline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+.settings-inline-header h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.settings-inline-header button {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #1a1a1a;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.settings-inline-header button:hover { background: #fbe7df; }
+.settings-inline label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+.settings-inline label span { color: #2a2a2a; }
+.settings-inline select {
+  min-width: 110px;
+  padding: 5px 7px;
+  border: 1px solid #c8cee0;
+  border-radius: 6px;
+  background: #fff;
+  color: #181b32;
+  font: inherit;
+  cursor: pointer;
+}
+.settings-inline-status {
+  font-size: 11px;
+  color: #2eaa57;
+  min-height: 14px;
+}
+.context-menu button {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #1a1a1a;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.context-menu button:hover { background: #fbe7df; }
+.menu-sep {
+  height: 1px;
+  background: rgba(26, 26, 26, 0.12);
+  margin: 6px 4px;
+}
+
+/* ============ SETTINGS WINDOW ============ */
+
+.settings-body {
+  background: #f6f7fb;
+  color: #181b32;
+  margin: 0;
+  font-family: Segoe UI, Arial, sans-serif;
+}
+.settings-panel {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px;
+  max-width: 380px;
+}
+.settings-panel h1 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+.settings-panel label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  color: #2a2a2a;
+}
+.settings-panel select,
+.settings-panel button {
+  min-width: 140px;
+  padding: 7px 10px;
+  border: 1px solid #c8cee0;
+  border-radius: 7px;
+  background: #fff;
+  color: #181b32;
+  font: inherit;
+  cursor: pointer;
+}
+.settings-panel button { min-width: 88px; }
+.settings-panel button:hover { background: #f0f3fb; }
+.settings-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.settings-status {
+  font-size: 12px;
+  color: #2eaa57;
+  min-height: 16px;
+}

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clawd</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main id="pet-shell" aria-label="Clawd">
+      <!-- Notification element: square when collapsed, pill when expanded.
+           Same element morphs between forms. -->
+      <button id="notif" class="notif collapsed" type="button" aria-label="Notifications">
+        <span class="notif-content"></span>
+      </button>
+
+      <!-- Claw'd SVG. ViewBox is a 16x12 pixel grid (16 wide × 12 tall). -->
+      <svg
+        id="clawd"
+        class="clawd idle"
+        viewBox="0 0 16 12"
+        xmlns="http://www.w3.org/2000/svg"
+        shape-rendering="crispEdges"
+        style="overflow: visible"
+        aria-hidden="true"
+      >
+        <ellipse class="shadow" cx="8" cy="10.9" rx="3.5" ry="0.25" fill="rgba(0,0,0,0.18)" />
+
+        <rect class="arm arm-left" x="2" y="5" width="1" height="2" fill="#E5704A" />
+        <rect class="arm arm-right" x="13" y="5" width="1" height="2" fill="#E5704A" />
+
+        <g class="body">
+          <rect x="3" y="3" width="10" height="6" fill="#E5704A" />
+        </g>
+
+        <g class="eyes">
+          <rect class="eye eye-left" x="5" y="4" width="1" height="1" fill="#1A1A1A" />
+          <rect class="eye eye-right" x="10" y="4" width="1" height="1" fill="#1A1A1A" />
+        </g>
+
+        <!-- Pixel "X" eyes — made of 4 small rects per eye forming an X shape, at the eye positions. -->
+        <g class="x-eyes" fill="#1A1A1A">
+          <!-- Left X (around 5,4) -->
+          <rect x="4.7"  y="3.7" width="0.5" height="0.5" />
+          <rect x="5.8"  y="3.7" width="0.5" height="0.5" />
+          <rect x="5.25" y="4.25" width="0.5" height="0.5" />
+          <rect x="4.7"  y="4.8" width="0.5" height="0.5" />
+          <rect x="5.8"  y="4.8" width="0.5" height="0.5" />
+          <!-- Right X (around 10,4) -->
+          <rect x="9.7"  y="3.7" width="0.5" height="0.5" />
+          <rect x="10.8" y="3.7" width="0.5" height="0.5" />
+          <rect x="10.25" y="4.25" width="0.5" height="0.5" />
+          <rect x="9.7"  y="4.8" width="0.5" height="0.5" />
+          <rect x="10.8" y="4.8" width="0.5" height="0.5" />
+        </g>
+
+        <g class="legs legs-front">
+          <rect class="leg leg-1" x="4"  y="9" width="1" height="2" fill="#E5704A" />
+          <rect class="leg leg-2" x="6"  y="9" width="1" height="2" fill="#E5704A" />
+          <rect class="leg leg-3" x="9"  y="9" width="1" height="2" fill="#E5704A" />
+          <rect class="leg leg-4" x="11" y="9" width="1" height="2" fill="#E5704A" />
+        </g>
+
+        <!-- Side-profile legs (only visible during walking).
+             Two legs visible from the side, alternating step. -->
+        <g class="legs-side">
+          <rect class="leg-side leg-side-a" x="5" y="9" width="1.5" height="2" fill="#E5704A" />
+          <rect class="leg-side leg-side-b" x="10" y="9" width="1.5" height="2" fill="#C8593A" />
+        </g>
+
+        <!-- Side-profile eye (only visible during walking) — single eye facing forward -->
+        <g class="eye-side">
+          <rect x="11" y="4" width="1" height="1" fill="#1A1A1A" />
+        </g>
+
+        <!-- Two small purple Z shapes — small + visible against dark backgrounds. -->
+        <g class="zzz-svg" fill="#A78BFA" shape-rendering="crispEdges">
+          <!-- Bigger Z (front-most) -->
+          <rect x="13"   y="3.5" width="1.6" height="0.4" />
+          <rect x="14.2" y="3.9" width="0.4" height="0.4" />
+          <rect x="13.4" y="4.3" width="0.4" height="0.4" />
+          <rect x="13"   y="4.7" width="1.6" height="0.4" />
+          <!-- Smaller Z above and right -->
+          <rect x="14.6" y="2"   width="1.2" height="0.32" />
+          <rect x="15.1" y="2.32" width="0.4" height="0.32" />
+          <rect x="14.6" y="2.64" width="1.2" height="0.32" />
+        </g>
+      </svg>
+
+      <nav id="context-menu" class="context-menu" hidden>
+        <button data-action="summon" type="button">Bring here</button>
+        <button data-action="settings" type="button">Settings…</button>
+        <div class="menu-sep"></div>
+        <button data-action="hide" type="button">Hide</button>
+        <button data-action="quit" type="button">Quit</button>
+      </nav>
+
+      <section id="settings-panel" class="settings-inline" hidden>
+        <header class="settings-inline-header">
+          <h2>Clawd Settings</h2>
+          <button id="settings-close" type="button" aria-label="Close">×</button>
+        </header>
+
+        <label><span>Personality</span>
+          <select id="cfg-personality">
+            <option value="cheerful">Cheerful</option>
+            <option value="chill">Chill</option>
+            <option value="sassy">Sassy</option>
+            <option value="formal">Formal</option>
+          </select>
+        </label>
+
+        <label><span>Pet size</span>
+          <select id="cfg-scale">
+            <option value="0.85">Small</option>
+            <option value="1">Medium</option>
+            <option value="1.25">Large</option>
+          </select>
+        </label>
+
+        <label><span>Idle wandering</span>
+          <select id="cfg-idle_wander">
+            <option value="false">Off</option>
+            <option value="true">On</option>
+          </select>
+        </label>
+
+        <label><span>Sleep timeout</span>
+          <select id="cfg-sleep_timeout">
+            <option value="1">1 min</option>
+            <option value="5">5 min</option>
+            <option value="15">15 min</option>
+            <option value="30">30 min</option>
+            <option value="9999">Never</option>
+          </select>
+        </label>
+
+        <label><span>Always on top</span>
+          <select id="cfg-always_on_top">
+            <option value="true">On</option>
+            <option value="false">Off</option>
+          </select>
+        </label>
+
+        <div class="settings-inline-status" id="settings-inline-status"></div>
+      </section>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

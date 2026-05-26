@@ -1,0 +1,70 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "bash ~/.claude/clawd/hooks/on-session-start.sh" }]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "bash ~/.claude/clawd/hooks/on-session-end.sh" }]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "bash ~/.claude/clawd/hooks/on-user-prompt-submit.sh" }]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "bash ~/.claude/clawd/hooks/on-pre-tool-use.sh" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "bash ~/.claude/clawd/hooks/on-post-tool-use.sh" }]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "bash ~/.claude/clawd/hooks/on-post-tool-use-failure.sh" }]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "bash ~/.claude/clawd/hooks/on-permission-request.sh" }]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "bash ~/.claude/clawd/hooks/on-stop.sh" }]
+      }
+    ],
+    "StopFailure": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "bash ~/.claude/clawd/hooks/on-stop-failure.sh" }]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "bash ~/.claude/clawd/hooks/on-subagent-start.sh" }]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "bash ~/.claude/clawd/hooks/on-subagent-stop.sh" }]
+      }
+    ]
+  }
+}

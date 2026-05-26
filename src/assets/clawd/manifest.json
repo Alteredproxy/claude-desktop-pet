@@ -1,0 +1,14 @@
+{
+  "states": {
+    "idle": { "frames": 60, "fps": 12, "loop": true },
+    "thinking": { "frames": 30, "fps": 18, "loop": true },
+    "working": { "frames": 30, "fps": 18, "loop": true },
+    "waiting": { "frames": 30, "fps": 12, "loop": true },
+    "done": { "frames": 20, "fps": 24, "loop": false },
+    "error": { "frames": 20, "fps": 18, "loop": false },
+    "sleeping": { "frames": 30, "fps": 6, "loop": true },
+    "walking": { "frames": 16, "fps": 18, "loop": true },
+    "pet-reaction": { "frames": 15, "fps": 24, "loop": false }
+  },
+  "frame_size": { "width": 256, "height": 256 }
+}

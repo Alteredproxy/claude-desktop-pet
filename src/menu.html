@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Clawd Menu</title>
+    <style>
+      /* Inline fallback CSS — guarantees the menu looks correct even if style.css fails to load. */
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: #ffffff;
+        color: #1a1a1a;
+        font-family: Segoe UI, Arial, sans-serif;
+        font-size: 13px;
+        user-select: none;
+      }
+      .menu-window {
+        padding: 6px;
+        border: 1px solid rgba(26, 26, 26, 0.22);
+        border-radius: 10px;
+        background: #ffffff;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        height: 100%;
+        box-sizing: border-box;
+      }
+      .menu-window button {
+        display: block;
+        width: 100%;
+        padding: 9px 12px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: #1a1a1a;
+        text-align: left;
+        font: inherit;
+        cursor: pointer;
+      }
+      .menu-window button:hover { background: #fbe7df; }
+      .menu-sep {
+        height: 1px;
+        background: rgba(26, 26, 26, 0.12);
+        margin: 6px 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="menu-window" id="menu-root">
+      <button data-action="summon" type="button">Bring here</button>
+      <button data-action="settings" type="button">Settings…</button>
+      <div class="menu-sep"></div>
+      <button data-action="hide" type="button">Hide</button>
+      <button data-action="quit" type="button">Quit</button>
+    </nav>
+    <script>
+      // Inline script — no module dependency, no external file fetch.
+      // This guarantees the menu functions even if the script bundler is finicky.
+      (function () {
+        const { invoke } = window.__TAURI__.core;
+        const { getCurrentWindow } = window.__TAURI__.window;
+
+        async function closeMenu() {
+          try { await getCurrentWindow().close(); } catch {}
+        }
+
+        document.querySelectorAll("[data-action]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const action = btn.dataset.action;
+            try {
+              switch (action) {
+                case "summon":   await invoke("summon_to_cursor"); break;
+                case "settings": await invoke("show_settings_window"); break;
+                case "hide":     await invoke("hide_main_window"); break;
+                case "quit":     await invoke("quit_app"); return;
+              }
+            } catch (err) { console.warn("menu action failed:", action, err); }
+            closeMenu();
+          });
+        });
+
+        window.addEventListener("blur", () => closeMenu());
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeMenu();
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Clawd Settings</title>
+    <style>
+      html, body {
+        margin: 0;
+        background: #f6f7fb;
+        color: #181b32;
+        font-family: 'Segoe UI', Arial, sans-serif;
+      }
+      main { display: grid; gap: 14px; padding: 20px 22px; max-width: 380px; }
+      h1 { margin: 0 0 6px; font-size: 18px; font-weight: 700; color: #1a1a1a; }
+      label { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 13px; }
+      select, button {
+        min-width: 140px; padding: 7px 10px;
+        border: 1px solid #c8cee0; border-radius: 7px;
+        background: #fff; color: #181b32; font: inherit; cursor: pointer;
+      }
+      button { min-width: 88px; }
+      button:hover { background: #f0f3fb; }
+      .actions { display: flex; gap: 8px; margin-top: 4px; }
+      .status { font-size: 12px; color: #2eaa57; min-height: 16px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Clawd Settings</h1>
+
+      <label><span>Personality</span>
+        <select id="personality">
+          <option value="cheerful">Cheerful</option>
+          <option value="chill">Chill</option>
+          <option value="sassy">Sassy</option>
+          <option value="formal">Formal</option>
+        </select>
+      </label>
+
+      <label><span>Pet size</span>
+        <select id="scale">
+          <option value="0.85">Small</option>
+          <option value="1">Medium</option>
+          <option value="1.25">Large</option>
+        </select>
+      </label>
+
+      <label><span>Idle wandering</span>
+        <select id="idle_wander">
+          <option value="false">Off</option>
+          <option value="true">On</option>
+        </select>
+      </label>
+
+      <label><span>Sleep timeout</span>
+        <select id="sleep_timeout">
+          <option value="1">1 minute</option>
+          <option value="5">5 minutes</option>
+          <option value="15">15 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="9999">Never</option>
+        </select>
+      </label>
+
+      <label><span>Always on top</span>
+        <select id="always_on_top">
+          <option value="true">On</option>
+          <option value="false">Off</option>
+        </select>
+      </label>
+
+      <div class="actions">
+        <button id="save-btn" type="button">Save</button>
+        <button id="close-btn" type="button">Close</button>
+      </div>
+
+      <div id="status" class="status"></div>
+    </main>
+
+    <script>
+      (async function () {
+        const inv = window.__TAURI__.core.invoke;
+        const gw = window.__TAURI__.window.getCurrentWindow;
+        let cfg = {};
+        try { cfg = await inv('get_config'); } catch (e) { console.warn(e); }
+        const $ = (id) => document.getElementById(id);
+        $('personality').value = cfg.personality_preset || 'chill';
+        $('scale').value = String(cfg.scale ?? 1);
+        $('idle_wander').value = String(cfg.idle_wander === true);
+        $('sleep_timeout').value = String(cfg.sleep_timeout_minutes ?? 5);
+        $('always_on_top').value = String(cfg.always_on_top !== false);
+        async function save() {
+          cfg.personality_preset = $('personality').value;
+          cfg.scale = Number($('scale').value);
+          cfg.idle_wander = $('idle_wander').value === 'true';
+          cfg.sleep_timeout_minutes = Number($('sleep_timeout').value);
+          cfg.always_on_top = $('always_on_top').value === 'true';
+          try {
+            await inv('save_config', { config: cfg });
+            await inv('apply_runtime_settings');
+            $('status').textContent = 'Saved.';
+            setTimeout(() => { $('status').textContent = ''; }, 1500);
+          } catch (e) {
+            $('status').textContent = 'Save failed: ' + e;
+          }
+        }
+        $('save-btn').addEventListener('click', save);
+        $('close-btn').addEventListener('click', () => gw().close());
+        for (const id of ['personality', 'scale', 'idle_wander', 'sleep_timeout', 'always_on_top']) {
+          $(id).addEventListener('change', save);
+        }
+      })();
+    </script>
+  </body>
+</html>
